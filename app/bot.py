@@ -181,8 +181,8 @@ class SupportBot:
         ranked = sorted(hits.values(), key=lambda cs: cs[1], reverse=True)[:TOP_K]
         return [c for c, _ in ranked]
 
-    def _sources(self, chunks: list[Chunk]) -> list[Source]:
-        if self.mode == "full":
+    def _sources(self, chunks: list[Chunk], use_search: bool) -> list[Source]:
+        if not use_search:
             return [Source(i, p["title"], p["url"]) for i, p in enumerate(self.kb.pages, 1)]
         return [Source(i, c.title, c.url, c.heading, c.text) for i, c in enumerate(chunks, 1)]
 
@@ -207,9 +207,12 @@ class SupportBot:
 
     async def answer(self, conv: "Conversation", question: str) -> AsyncIterator[Event]:
         question = question.strip()[:4000]
-        chunks = [] if self.mode == "full" else self.retrieve(question, conv.turns)
-        sources = self._sources(chunks)
-        if self.mode == "rag":
+        # Offline there is no Claude to read the whole knowledge base, so
+        # offline answers always come from search, whatever the mode.
+        use_search = self.mode == "rag" or self.offline
+        chunks = self.retrieve(question, conv.turns) if use_search else []
+        sources = self._sources(chunks, use_search)
+        if use_search:
             yield Event("sources", sources=sources)
 
         if self.offline:

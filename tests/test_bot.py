@@ -218,3 +218,11 @@ def test_offline_mode_returns_articles(kb):
 def test_offline_mode_no_match_escalates(kb):
     events = run(SupportBot(kb, offline=True), Conversation(), "zzzz qqqq")
     assert events[-1].escalate
+
+
+def test_offline_full_mode_still_searches(kb):
+    b = SupportBot(kb, mode="full", offline=True)
+    events = run(b, Conversation(), "I forgot my password")
+    text = "".join(e.text for e in events if e.type == "text")
+    assert "Forgot password" in text
+    assert events[-1].sources[0].title == "Console FAQ"
