@@ -184,7 +184,7 @@ def crawl(out_path: Path, delay: float = 0.3) -> list[dict]:
             print(f"  + {len(text):>6} chars  {url}", file=sys.stderr)
             time.sleep(delay)  # be polite to the site
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1))
+    out_path.write_text(json.dumps(results, ensure_ascii=False, indent=1), encoding="utf-8")
     total = sum(len(r["text"]) for r in results)
     print(f"Saved {len(results)} pages ({total:,} chars) to {out_path}", file=sys.stderr)
     return results

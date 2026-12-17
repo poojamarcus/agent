@@ -177,7 +177,7 @@ class KnowledgeBase:
             raise FileNotFoundError(
                 f"{path} not found. Build the knowledge base first:  python -m app.crawler"
             )
-        return cls(json.loads(path.read_text()))
+        return cls(json.loads(path.read_text(encoding="utf-8")))
 
     def _expand(self, terms: list[str]) -> dict[str, float]:
         """Query term -> weight. Original words weigh 1.0, synonyms 0.5."""
